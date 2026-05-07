@@ -112,6 +112,7 @@
             this._method = "GET"
             this._responseType = ""
             this._headers = []
+            this._listeners = {}
             this.readyState = 0
             this.status = 0
             this.statusText = ""
@@ -142,16 +143,43 @@
             }
           }
           _emitReady() { if (typeof this.onreadystatechange === "function") this.onreadystatechange() }
-          _emit(evtName) { const fn = this["on" + evtName]; if (typeof fn === "function") fn({ target: this }) }
+          _emit(evtName) {
+            const evt = { target: this, type: evtName }
+            const fn = this["on" + evtName]
+            if (typeof fn === "function") fn(evt)
+            const listeners = this._listeners[evtName]
+            if (listeners) listeners.forEach(f => f(evt))
+          }
           _wireNative() {
             const n = this._native
-            n.onreadystatechange = () => { this.readyState = n.readyState; this.status = n.status; this.statusText = n.statusText; this._emitReady() }
+            n.onreadystatechange = () => {
+              this.readyState = n.readyState
+              this.status = n.status
+              this.statusText = n.statusText
+              this._emitReady()
+            }
             n.onprogress = (e) => { if (typeof this.onprogress === "function") this.onprogress(e) }
-            n.onload = () => { this.response = n.response; this.responseText = n.responseText; this.status = n.status; this.statusText = n.statusText; this._emit("load") }
+            n.onload = () => {
+              this.response = n.response
+              const rt = n.responseType
+              this.responseText = (rt === "" || rt === "text") ? n.responseText : ""
+              this.status = n.status
+              this.statusText = n.statusText
+              this._emit("load")
+            }
             n.onerror = () => { this.status = n.status; this.statusText = n.statusText; this._emit("error") }
             n.onabort = () => this._emit("abort")
             n.onloadend = () => this._emit("loadend")
             n.ontimeout = () => this._emit("timeout")
+          }
+          addEventListener(type, fn) {
+            if (this._native) { this._native.addEventListener(type, fn); return }
+            if (!this._listeners[type]) this._listeners[type] = []
+            this._listeners[type].push(fn)
+          }
+          removeEventListener(type, fn) {
+            if (this._native) { this._native.removeEventListener(type, fn); return }
+            if (this._listeners[type]) this._listeners[type] = this._listeners[type].filter(f => f !== fn)
           }
           setRequestHeader(k, v) { if (this._native) this._native.setRequestHeader(k, v); else this._headers.push([k, v]) }
           getResponseHeader(k) { return this._native ? this._native.getResponseHeader(k) : null }
@@ -165,7 +193,8 @@
             this.statusText = "OK"
             this._emitReady()
             bufferPromise().then((buf) => {
-              this.response = this._responseType === "arraybuffer" || this._responseType === "" ? buf : buf
+              this.response = buf
+              this.responseText = ""
               this.readyState = 4
               this._emitReady()
               this._emit("load")
