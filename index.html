@@ -6,21 +6,108 @@
     <title>Slendrina the Cellar</title>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <style>
-      :root { color-scheme: dark; }
-      html, body { height: 100%; margin: 0; background: #0b0f14; font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Arial, sans-serif; }
-      #app { position: fixed; inset: 0; display: grid; place-items: center; }
-      #unityWrap { position: relative; width: min(1280px, 100vw); height: min(720px, 100vh); }
-      #unityContainer { position: absolute; inset: 0; }
-      #overlay { position: absolute; inset: 0; display: grid; place-items: center; background: radial-gradient(1200px 600px at 50% 35%, rgba(90,140,255,.16), transparent 55%), rgba(0,0,0,.55); backdrop-filter: blur(6px); }
-      #card { width: min(520px, calc(100% - 48px)); border-radius: 16px; padding: 20px 18px; background: rgba(17,23,32,.78); border: 1px solid rgba(255,255,255,.08); box-shadow: 0 16px 60px rgba(0,0,0,.55); }
-      #title { font-size: 18px; letter-spacing: .2px; color: rgba(255,255,255,.92); margin: 0 0 10px 0; }
-      #status { font-size: 13px; color: rgba(255,255,255,.7); margin: 0 0 12px 0; display: flex; justify-content: space-between; gap: 12px; }
-      #bar { height: 10px; border-radius: 999px; background: rgba(255,255,255,.08); overflow: hidden; }
-      #fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #6aa7ff, #8f7dff); transition: width 140ms linear; }
-      #hint { margin: 12px 0 0 0; font-size: 12px; color: rgba(255,255,255,.55); }
-      #fullscreenBtn { position: absolute; top: 12px; right: 12px; z-index: 5; border: 1px solid rgba(255,255,255,.14); background: rgba(18,24,34,.75); color: rgba(255,255,255,.88); border-radius: 999px; padding: 8px 12px; font-size: 12px; cursor: pointer; user-select: none; }
-      #fullscreenBtn:disabled { opacity: .45; cursor: default; }
-      #error { margin-top: 12px; font-size: 12px; color: #ff8080; display: none; white-space: pre-wrap; }
+:root {
+  color-scheme: dark;
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+  background: #0a0a0a;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+}
+
+#app {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+#unityWrap {
+  position: relative;
+  width: min(1280px, 100vw);
+  height: min(720px, 100vh);
+  background: #111;
+}
+
+#unityContainer {
+  position: absolute;
+  inset: 0;
+}
+
+#overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.85);
+}
+
+#card {
+  width: min(480px, calc(100% - 32px));
+  padding: 16px;
+  background: #151515;
+  border: 1px solid #2a2a2a;
+}
+
+#title {
+  font-size: 16px;
+  color: #e6e6e6;
+  margin: 0 0 10px 0;
+}
+
+#status {
+  font-size: 13px;
+  color: #bdbdbd;
+  margin: 0 0 10px 0;
+  display: flex;
+  justify-content: space-between;
+}
+
+#bar {
+  height: 8px;
+  background: #2a2a2a;
+  overflow: hidden;
+}
+
+#fill {
+  height: 100%;
+  width: 0%;
+  background: #e6e6e6;
+}
+
+#hint {
+  margin: 10px 0 0 0;
+  font-size: 12px;
+  color: #8a8a8a;
+}
+
+#fullscreenBtn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 5;
+  border: 1px solid #2a2a2a;
+  background: #151515;
+  color: #e6e6e6;
+  padding: 6px 10px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+#fullscreenBtn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+#error {
+  margin-top: 10px;
+  font-size: 12px;
+  color: #ff5555;
+  display: none;
+  white-space: pre-wrap;
+}
     </style>
   </head>
   <body>
@@ -33,7 +120,6 @@
             <p id="title">Slendrina the Cellar</p>
             <p id="status"><span id="statusText">Preparing...</span><span id="percent">0%</span></p>
             <div id="bar"><div id="fill"></div></div>
-            <p id="hint">This may take a moment on first load.</p>
             <div id="error"></div>
           </div>
         </div>
@@ -242,7 +328,7 @@
           const unityInstance = UnityLoader.instantiate("unityContainer", jsonUrl, {
             onProgress: (_, p) => {
               const mapped = 0.5 + clamp01(p) * 0.5
-              setProgress(mapped, "Loading engine...")
+              setProgress(mapped, "Loading game...")
               if (p >= 1) {
                 overlay.style.display = "none"
                 restoreXHR()
